@@ -1,0 +1,181 @@
+// Compose Font: shared settings and styling logic.
+// Loaded by the background script and by the options page.
+"use strict";
+
+const DEFAULT_SETTINGS = Object.freeze({
+  fontFamily: "Menlo",
+  fallback: "monospace",
+  fontSize: 14,           // px
+  lineHeight: 1.5,        // multiple of the font size
+  paragraphSpacing: null, // px after each paragraph; null = leave the default
+  textColor: null,        // "#rrggbb"; null = let the recipient's app decide
+  applyToQuotes: false,   // also style quoted text in replies and forwards
+});
+
+// Fonts used when the recipient doesn't have the chosen font.
+const FALLBACK_STACKS = Object.freeze({
+  monospace: ["Consolas", "Courier New", "monospace"],
+  "sans-serif": ["Arial", "Helvetica", "sans-serif"],
+  serif: ["Georgia", "Times New Roman", "serif"],
+});
+
+const GENERIC_FAMILIES = new Set([
+  "monospace", "sans-serif", "serif", "system-ui", "cursive", "fantasy",
+]);
+
+// Quoted text in replies and inline forwards.
+const QUOTE_SELECTORS = ['blockquote[type="cite"]', ".moz-forward-container"];
+const QUOTE_SELECTOR = QUOTE_SELECTORS.join(", ");
+
+// Marks the wrapper added to sent mail, so a re-send replaces it instead of nesting.
+const WRAPPER_ATTR = "data-compose-font";
+
+async function loadSettings() {
+  const { settings } = await messenger.storage.local.get("settings");
+  return normalizeSettings(settings);
+}
+
+function saveSettings(settings) {
+  return messenger.storage.local.set({ settings: normalizeSettings(settings) });
+}
+
+function normalizeSettings(raw) {
+  const s = { ...DEFAULT_SETTINGS, ...(raw && typeof raw === "object" ? raw : {}) };
+  const spacing = s.paragraphSpacing;
+  return {
+    fontFamily: cleanFontName(s.fontFamily) || DEFAULT_SETTINGS.fontFamily,
+    fallback: Object.hasOwn(FALLBACK_STACKS, s.fallback) ? s.fallback : DEFAULT_SETTINGS.fallback,
+    fontSize: toNumber(s.fontSize, 8, 48, DEFAULT_SETTINGS.fontSize),
+    lineHeight: toNumber(s.lineHeight, 0.8, 3, DEFAULT_SETTINGS.lineHeight),
+    paragraphSpacing:
+      spacing === null || spacing === undefined || spacing === ""
+        ? null
+        : toNumber(spacing, 0, 64, null),
+    textColor:
+      typeof s.textColor === "string" && /^#[0-9a-f]{6}$/i.test(s.textColor)
+        ? s.textColor.toLowerCase()
+        : null,
+    applyToQuotes: s.applyToQuotes === true,
+  };
+}
+
+function toNumber(value, min, max, fallback) {
+  const n = typeof value === "number" ? value : parseFloat(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.round(Math.min(max, Math.max(min, n)) * 100) / 100;
+}
+
+function cleanFontName(name) {
+  return String(name ?? "")
+    .replace(/[^\p{L}\p{N} ._-]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 64);
+}
+
+function quoteFamily(name) {
+  const lower = name.toLowerCase();
+  return GENERIC_FAMILIES.has(lower) ? lower : `"${name}"`;
+}
+
+function fontStack(s) {
+  const seen = new Set();
+  return [s.fontFamily, ...FALLBACK_STACKS[s.fallback]]
+    .filter((name) => {
+      const key = name.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map(quoteFamily)
+    .join(", ");
+}
+
+// The CSS properties that make up the text style.
+function textDeclarations(settings) {
+  const s = normalizeSettings(settings);
+  const decl = {
+    "font-family": fontStack(s),
+    "font-size": `${s.fontSize}px`,
+    "line-height": String(s.lineHeight),
+  };
+  if (s.textColor) decl.color = s.textColor;
+  return decl;
+}
+
+function cssText(decl, important) {
+  return Object.entries(decl)
+    .map(([prop, value]) => `${prop}: ${value}${important ? " !important" : ""};`)
+    .join(" ");
+}
+
+// Stylesheet for the compose window, so writing looks like what gets sent.
+function composeCss(settings) {
+  const s = normalizeSettings(settings);
+  const rules = [`body { ${cssText(textDeclarations(s), true)} }`];
+
+  if (!s.applyToQuotes) {
+    // Quoted text keeps Thunderbird's normal look instead of inheriting the style.
+    const reset = { "font-family": "initial", "font-size": "initial", "line-height": "normal" };
+    if (s.textColor) reset.color = "initial";
+    rules.push(`${QUOTE_SELECTOR} { ${cssText(reset, false)} }`);
+  }
+
+  if (s.paragraphSpacing !== null) {
+    const p = s.applyToQuotes
+      ? "p"
+      : "p" + QUOTE_SELECTORS.map((q) => `:not(${q} p)`).join("");
+    rules.push(
+      `${p} { margin-top: 0 !important; margin-bottom: ${s.paragraphSpacing}px !important; }`
+    );
+  }
+
+  return rules.join("\n");
+}
+
+// Rewrites the outgoing HTML with inline styles, which mail apps respect
+// far more reliably than stylesheets.
+function styleOutgoingHtml(html, settings) {
+  const s = normalizeSettings(settings);
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const body = doc.body;
+
+  // Remove wrappers from an earlier attempt (failed send, "Edit as New").
+  for (const old of Array.from(body.children)) {
+    if (old.hasAttribute(WRAPPER_ATTR)) old.replaceWith(...old.childNodes);
+  }
+
+  const decl = textDeclarations(s);
+  const isQuote = (node) =>
+    !s.applyToQuotes && node.nodeType === 1 && node.matches(QUOTE_SELECTOR);
+  const isBlank = (node) => node.nodeType === 3 && !node.textContent.trim();
+
+  // Wrap each run of your own content; quotes stay outside when excluded.
+  let wrapper = null;
+  for (const node of Array.from(body.childNodes)) {
+    if (isQuote(node)) {
+      wrapper = null;
+      continue;
+    }
+    if (!wrapper) {
+      if (isBlank(node)) continue;
+      wrapper = doc.createElement("div");
+      wrapper.setAttribute(WRAPPER_ATTR, "");
+      for (const [prop, value] of Object.entries(decl)) {
+        wrapper.style.setProperty(prop, value);
+      }
+      body.insertBefore(wrapper, node);
+    }
+    wrapper.appendChild(node);
+  }
+
+  if (s.paragraphSpacing !== null) {
+    for (const p of body.querySelectorAll("p")) {
+      if (!s.applyToQuotes && p.closest(QUOTE_SELECTOR)) continue;
+      p.style.setProperty("margin-top", "0");
+      p.style.setProperty("margin-bottom", `${s.paragraphSpacing}px`);
+    }
+  }
+
+  return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+}
