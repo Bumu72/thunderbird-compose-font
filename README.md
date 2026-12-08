@@ -32,7 +32,7 @@ From the repository root:
 zip -r compose-font.xpi . -x '.git/*' '.gitignore' 'README.md' '*.xpi'
 ```
 
-This works for every tagged version.
+This works for every version in the history.
 
 ## How it works
 
@@ -48,10 +48,10 @@ Thunderbird 115 or later.
 
 ## Versions
 
-Each version is tagged (`v1.0.0`, `v1.1.0`, `v1.2.0`).
+Each version is its own commit. Follow a link to browse or download that version's files.
 
 | Version | Changes |
 | --- | --- |
-| 1.2.0 | Compose-window-only colors (background, text, links); removes Thunderbird's page colors from sent mail; preview switch between sent email and compose window |
-| 1.1.0 | Settings page with live preview: font and fallback, size, line spacing, paragraph spacing, text color, quoted text option; **Aa** button in the compose toolbar |
-| 1.0.0 | Fixed Menlo 14px in the compose window and in sent mail |
+| [1.2.0](https://github.com/Bumu72/thunderbird-compose-font/tree/1b820ed) | Compose-window-only colors (background, text, links); removes Thunderbird's page colors from sent mail; preview switch between sent email and compose window |
+| [1.1.0](https://github.com/Bumu72/thunderbird-compose-font/tree/6318cf1) | Settings page with live preview: font and fallback, size, line spacing, paragraph spacing, text color, quoted text option; **Aa** button in the compose toolbar |
+| [1.0.0](https://github.com/Bumu72/thunderbird-compose-font/tree/7e8f81c) | Fixed Menlo 14px in the compose window and in sent mail |
