@@ -29,7 +29,7 @@ Tips:
 From the repository root:
 
 ```sh
-zip -r compose-font.xpi . -x '.git/*' '.gitignore' 'README.md' '*.xpi'
+zip -r compose-font.xpi . -x '.git/*' '.gitignore' 'README.md' 'LICENSE' '*.xpi'
 ```
 
 This works for every version in the history.
@@ -55,3 +55,7 @@ Each version is its own commit. Follow a link to browse or download that version
 | [1.2.0](https://github.com/Bumu72/thunderbird-compose-font/tree/1b820ed) | Compose-window-only colors (background, text, links); removes Thunderbird's page colors from sent mail; preview switch between sent email and compose window |
 | [1.1.0](https://github.com/Bumu72/thunderbird-compose-font/tree/6318cf1) | Settings page with live preview: font and fallback, size, line spacing, paragraph spacing, text color, quoted text option; **Aa** button in the compose toolbar |
 | [1.0.0](https://github.com/Bumu72/thunderbird-compose-font/tree/7e8f81c) | Fixed Menlo 14px in the compose window and in sent mail |
+
+## License
+
+Compose Font is free software by Raz D. Mutilica, released under the [Mozilla Public License 2.0](LICENSE).
