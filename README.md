@@ -29,7 +29,7 @@ Tips:
 From the repository root:
 
 ```sh
-zip -r compose-font.xpi . -x '.git/*' '.gitignore' 'README.md' 'LICENSE' '*.xpi'
+zip -r compose-font.xpi . -x '.git/*' '.gitignore' 'README.md' '*.xpi'
 ```
 
 This works for every version in the history.
