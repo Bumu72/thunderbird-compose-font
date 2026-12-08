@@ -1,0 +1,17 @@
+{
+  "manifest_version": 2,
+  "name": "Compose Font",
+  "description": "Writes and sends every HTML email in Menlo 14px, signature included.",
+  "version": "1.0.0",
+  "author": "Raz D. Mutilica",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "compose-font@razmutilica.eu",
+      "strict_min_version": "115.0"
+    }
+  },
+  "permissions": ["compose"],
+  "background": {
+    "scripts": ["background.js"]
+  }
+}
