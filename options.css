@@ -74,6 +74,23 @@ form,
   top: 16px;
 }
 
+.group + .group {
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.group h2 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+
+.group-note {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
 .field {
   margin-bottom: 20px;
 }
@@ -210,13 +227,44 @@ button:hover {
   transition: opacity 0.4s;
 }
 
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .preview-panel h2 {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.segmented button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.segmented button.active {
+  background: var(--accent);
+  color: #ffffff;
 }
 
 /* The preview imitates a mail app: white page, black default text. */
@@ -225,13 +273,14 @@ button:hover {
   padding: 12px 20px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--preview-bg, #ffffff);
   color: #000000;
   overflow-wrap: break-word;
+  transition: background-color 0.2s;
 }
 
 .preview .link {
-  color: #0b57d0;
+  color: var(--preview-link, #0b57d0);
   text-decoration: underline;
 }
 

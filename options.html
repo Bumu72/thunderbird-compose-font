@@ -10,69 +10,109 @@
   <main>
     <header>
       <h1>Compose Font</h1>
-      <p class="lead">The default text style for the emails you write. It applies in the compose window and in the email that is sent.</p>
+      <p class="lead">The default style for the emails you write. Changes save automatically.</p>
     </header>
 
     <div class="layout">
       <form id="form" autocomplete="off">
-        <div class="field">
-          <label for="font">Font</label>
-          <select id="font"></select>
-          <input id="customFont" type="text" placeholder="Font name as installed, e.g. JetBrains Mono" hidden>
-        </div>
+        <section class="group">
+          <h2>Text</h2>
+          <p class="group-note">In the compose window and in the email that is sent.</p>
 
-        <div class="field">
-          <label for="fallback">If the recipient doesn't have this font</label>
-          <select id="fallback">
-            <option value="monospace">Monospace (Consolas, Courier New)</option>
-            <option value="sans-serif">Sans-serif (Arial, Helvetica)</option>
-            <option value="serif">Serif (Georgia, Times New Roman)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="size">Size</label>
-          <div class="row">
-            <input id="sizeRange" type="range" min="10" max="24" step="1" aria-label="Size slider">
-            <span class="unit-input"><input id="size" type="number" min="8" max="48" step="1"> px</span>
+          <div class="field">
+            <label for="font">Font</label>
+            <select id="font"></select>
+            <input id="customFont" type="text" placeholder="Font name as installed, e.g. JetBrains Mono" hidden>
           </div>
-        </div>
 
-        <div class="field">
-          <label for="lineHeight">Line spacing</label>
-          <div class="row">
-            <input id="lineHeightRange" type="range" min="1" max="2.5" step="0.05" aria-label="Line spacing slider">
-            <span class="unit-input"><input id="lineHeight" type="number" min="0.8" max="3" step="0.05"> ×</span>
+          <div class="field">
+            <label for="fallback">If the recipient doesn't have this font</label>
+            <select id="fallback">
+              <option value="monospace">Monospace (Consolas, Courier New)</option>
+              <option value="sans-serif">Sans-serif (Arial, Helvetica)</option>
+              <option value="serif">Serif (Georgia, Times New Roman)</option>
+            </select>
           </div>
-          <div class="presets" id="lineHeightPresets">
-            <button type="button" data-value="1">1.0</button>
-            <button type="button" data-value="1.15">1.15</button>
-            <button type="button" data-value="1.5">1.5</button>
-            <button type="button" data-value="2">2.0</button>
-          </div>
-        </div>
 
-        <div class="field">
-          <label for="paragraph">Space after paragraphs</label>
-          <div class="row">
-            <label class="check"><input id="paragraphAuto" type="checkbox"> Automatic</label>
-            <span class="unit-input"><input id="paragraph" type="number" min="0" max="64" step="1"> px</span>
+          <div class="field">
+            <label for="size">Size</label>
+            <div class="row">
+              <input id="sizeRange" type="range" min="10" max="24" step="1" aria-label="Size slider">
+              <span class="unit-input"><input id="size" type="number" min="8" max="48" step="1"> px</span>
+            </div>
           </div>
-          <p class="hint">Applies when Enter starts a new paragraph. Automatic keeps the usual gap, about one text height.</p>
-        </div>
 
-        <div class="field">
-          <label for="color">Text color</label>
-          <div class="row">
-            <label class="check"><input id="colorAuto" type="checkbox"> Automatic</label>
-            <input id="color" type="color" aria-label="Text color">
+          <div class="field">
+            <label for="lineHeight">Line spacing</label>
+            <div class="row">
+              <input id="lineHeightRange" type="range" min="1" max="2.5" step="0.05" aria-label="Line spacing slider">
+              <span class="unit-input"><input id="lineHeight" type="number" min="0.8" max="3" step="0.05"> ×</span>
+            </div>
+            <div class="presets" id="lineHeightPresets">
+              <button type="button" data-value="1">1.0</button>
+              <button type="button" data-value="1.15">1.15</button>
+              <button type="button" data-value="1.5">1.5</button>
+              <button type="button" data-value="2">2.0</button>
+            </div>
           </div>
-          <p class="hint">Automatic lets the recipient's mail app pick the color, which works best with dark mode.</p>
-        </div>
 
-        <div class="field">
-          <label class="check"><input id="quotes" type="checkbox"> Also apply to quoted text in replies and forwards</label>
-        </div>
+          <div class="field">
+            <label for="paragraph">Space after paragraphs</label>
+            <div class="row">
+              <label class="check"><input id="paragraphAuto" type="checkbox"> Automatic</label>
+              <span class="unit-input"><input id="paragraph" type="number" min="0" max="64" step="1"> px</span>
+            </div>
+            <p class="hint">Applies when Enter starts a new paragraph. Automatic keeps the usual gap, about one text height.</p>
+          </div>
+
+          <div class="field">
+            <label for="textColor">Text color</label>
+            <div class="row">
+              <label class="check"><input id="textColorAuto" type="checkbox"> Automatic</label>
+              <input id="textColor" type="color" aria-label="Text color">
+            </div>
+            <p class="hint">Automatic lets the recipient's mail app pick the color, which works best with dark mode.</p>
+          </div>
+
+          <div class="field">
+            <label class="check"><input id="quotes" type="checkbox"> Also apply to quoted text in replies and forwards</label>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2>Compose window only</h2>
+          <p class="group-note">Only on your screen while you write. Never sent.</p>
+
+          <div class="field">
+            <label for="composeBackground">Background</label>
+            <div class="row">
+              <label class="check"><input id="composeBackgroundAuto" type="checkbox"> Automatic</label>
+              <input id="composeBackground" type="color" aria-label="Compose window background">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="composeTextColor">Text</label>
+            <div class="row">
+              <label class="check"><input id="composeTextColorAuto" type="checkbox"> Automatic</label>
+              <input id="composeTextColor" type="color" aria-label="Compose window text color">
+            </div>
+            <p class="hint">With a light background, pick a dark text color so it stays readable in dark mode.</p>
+          </div>
+
+          <div class="field">
+            <label for="composeLinkColor">Links</label>
+            <div class="row">
+              <label class="check"><input id="composeLinkColorAuto" type="checkbox"> Automatic</label>
+              <input id="composeLinkColor" type="color" aria-label="Compose window link color">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="check"><input id="stripPageColors" type="checkbox"> Keep Thunderbird's page colors out of sent emails</label>
+            <p class="hint">Colors set in Thunderbird's Settings → Composition (or Format → Page Colors and Background) are normally sent with every email. With this on, they only show while you write.</p>
+          </div>
+        </section>
 
         <div class="actions">
           <button type="button" id="reset">Reset to defaults</button>
@@ -81,8 +121,14 @@
       </form>
 
       <section class="preview-panel" aria-label="Preview">
-        <h2>Preview</h2>
-        <div class="preview">
+        <div class="preview-head">
+          <h2>Preview</h2>
+          <div class="segmented" id="previewMode">
+            <button type="button" data-mode="email" class="active">Sent email</button>
+            <button type="button" data-mode="compose">Compose window</button>
+          </div>
+        </div>
+        <div class="preview" id="preview">
           <div id="previewText">
             <p>Hi Anna,</p>
             <p>thanks for the quick reply. This second paragraph is long enough to wrap onto several lines, so you can see the line spacing and the space between paragraphs.</p>
@@ -93,8 +139,8 @@
             <p>Could you send me the files by Friday?</p>
           </blockquote>
         </div>
+        <p class="hint" id="previewHint"></p>
         <p class="hint" id="quoteHint"></p>
-        <p class="hint">Changes save automatically. Recipients without the chosen font see the fallback.</p>
       </section>
     </div>
   </main>

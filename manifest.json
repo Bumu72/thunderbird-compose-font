@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Compose Font",
   "description": "Choose the font, size, line spacing and color for the emails you write. Applied while you compose and in the email that is sent.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Raz D. Mutilica",
   "browser_specific_settings": {
     "gecko": {

@@ -10,7 +10,18 @@ const DEFAULT_SETTINGS = Object.freeze({
   paragraphSpacing: null, // px after each paragraph; null = leave the default
   textColor: null,        // "#rrggbb"; null = let the recipient's app decide
   applyToQuotes: false,   // also style quoted text in replies and forwards
+
+  // Compose window only: never sent. null = Thunderbird's own color.
+  composeBackground: null,
+  composeTextColor: null,
+  composeLinkColor: null,
+  // Remove the page colors Thunderbird writes into the email body when sending.
+  stripPageColors: true,
 });
+
+// Page color attributes Thunderbird puts on <body> (Settings > Composition colors,
+// Format > Page Colors and Background).
+const PAGE_COLOR_ATTRS = ["bgcolor", "text", "link", "vlink", "alink"];
 
 // Fonts used when the recipient doesn't have the chosen font.
 const FALLBACK_STACKS = Object.freeze({
@@ -51,12 +62,17 @@ function normalizeSettings(raw) {
       spacing === null || spacing === undefined || spacing === ""
         ? null
         : toNumber(spacing, 0, 64, null),
-    textColor:
-      typeof s.textColor === "string" && /^#[0-9a-f]{6}$/i.test(s.textColor)
-        ? s.textColor.toLowerCase()
-        : null,
+    textColor: toColor(s.textColor),
     applyToQuotes: s.applyToQuotes === true,
+    composeBackground: toColor(s.composeBackground),
+    composeTextColor: toColor(s.composeTextColor),
+    composeLinkColor: toColor(s.composeLinkColor),
+    stripPageColors: s.stripPageColors !== false,
   };
+}
+
+function toColor(value) {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
 }
 
 function toNumber(value, min, max, fallback) {
@@ -110,14 +126,26 @@ function cssText(decl, important) {
 }
 
 // Stylesheet for the compose window, so writing looks like what gets sent.
+// The compose-only colors are added here and nowhere else, so they are never sent.
 function composeCss(settings) {
   const s = normalizeSettings(settings);
   const rules = [`body { ${cssText(textDeclarations(s), true)} }`];
 
+  if (s.composeBackground) {
+    rules.push(`html, body { background-color: ${s.composeBackground} !important; }`);
+  }
+  if (s.composeTextColor) {
+    // More specific than the rule above, so it wins over the email text color on screen.
+    rules.push(`html body { color: ${s.composeTextColor} !important; }`);
+  }
+  if (s.composeLinkColor) {
+    rules.push(`a[href] { color: ${s.composeLinkColor} !important; }`);
+  }
+
   if (!s.applyToQuotes) {
     // Quoted text keeps Thunderbird's normal look instead of inheriting the style.
     const reset = { "font-family": "initial", "font-size": "initial", "line-height": "normal" };
-    if (s.textColor) reset.color = "initial";
+    if (s.textColor && !s.composeTextColor) reset.color = "initial";
     rules.push(`${QUOTE_SELECTOR} { ${cssText(reset, false)} }`);
   }
 
@@ -143,6 +171,11 @@ function styleOutgoingHtml(html, settings) {
   // Remove wrappers from an earlier attempt (failed send, "Edit as New").
   for (const old of Array.from(body.children)) {
     if (old.hasAttribute(WRAPPER_ATTR)) old.replaceWith(...old.childNodes);
+  }
+
+  // Keep page colors on your screen only: recipients get their own defaults.
+  if (s.stripPageColors) {
+    for (const attr of PAGE_COLOR_ATTRS) body.removeAttribute(attr);
   }
 
   const decl = textDeclarations(s);

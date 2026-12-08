@@ -23,6 +23,15 @@ const FONT_GROUPS = [
 ];
 const OTHER_FONT = "__other__";
 
+// Color settings with an "Automatic" checkbox. `suggestion` fills the picker
+// when the setting is Automatic, so unticking it starts from a sensible color.
+const COLOR_FIELDS = [
+  { key: "textColor", suggestion: "#000000" },
+  { key: "composeBackground", suggestion: "#ffffff" },
+  { key: "composeTextColor", suggestion: "#1d1d1f" },
+  { key: "composeLinkColor", suggestion: "#1d4ed8" },
+];
+
 // How quoted text looks in the preview when it keeps its original formatting.
 const ORIGINAL_QUOTE_STYLE = {
   "font-family": "Helvetica, Arial, sans-serif",
@@ -30,6 +39,10 @@ const ORIGINAL_QUOTE_STYLE = {
   "line-height": "normal",
   color: "#000000",
 };
+
+// Default colors the preview uses for "Automatic".
+const PREVIEW_BACKGROUND = "#ffffff";
+const PREVIEW_LINK = "#0b57d0";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -43,15 +56,19 @@ const el = {
   presets: $("lineHeightPresets"),
   paragraph: $("paragraph"),
   paragraphAuto: $("paragraphAuto"),
-  color: $("color"),
-  colorAuto: $("colorAuto"),
   quotes: $("quotes"),
+  stripPageColors: $("stripPageColors"),
   reset: $("reset"),
   status: $("status"),
+  previewMode: $("previewMode"),
+  preview: $("preview"),
   previewText: $("previewText"),
   previewQuote: $("previewQuote"),
+  previewHint: $("previewHint"),
   quoteHint: $("quoteHint"),
 };
+
+let previewMode = "email";
 
 function buildFontSelect() {
   for (const group of FONT_GROUPS) {
@@ -89,23 +106,32 @@ function fillForm(s) {
   el.paragraphAuto.checked = s.paragraphSpacing === null;
   el.paragraph.disabled = s.paragraphSpacing === null;
   el.paragraph.value = s.paragraphSpacing ?? s.fontSize;
-  el.colorAuto.checked = s.textColor === null;
-  el.color.disabled = s.textColor === null;
-  el.color.value = s.textColor ?? "#000000";
+  for (const { key, suggestion } of COLOR_FIELDS) {
+    const auto = $(`${key}Auto`);
+    const input = $(key);
+    auto.checked = s[key] === null;
+    input.disabled = auto.checked;
+    input.value = s[key] ?? suggestion;
+  }
   el.quotes.checked = s.applyToQuotes;
+  el.stripPageColors.checked = s.stripPageColors;
   updatePresetState(s.lineHeight);
 }
 
 function readForm() {
-  return normalizeSettings({
+  const raw = {
     fontFamily: el.font.value === OTHER_FONT ? el.customFont.value : el.font.value,
     fallback: el.fallback.value,
     fontSize: el.size.value,
     lineHeight: el.lineHeight.value,
     paragraphSpacing: el.paragraphAuto.checked ? null : el.paragraph.value,
-    textColor: el.colorAuto.checked ? null : el.color.value,
     applyToQuotes: el.quotes.checked,
-  });
+    stripPageColors: el.stripPageColors.checked,
+  };
+  for (const { key } of COLOR_FIELDS) {
+    raw[key] = $(`${key}Auto`).checked ? null : $(key).value;
+  }
+  return normalizeSettings(raw);
 }
 
 function setStyles(node, decl) {
@@ -120,19 +146,37 @@ function setParagraphMargins(node, spacing) {
 }
 
 function renderPreview(s) {
+  const compose = previewMode === "compose";
+
   const decl = textDeclarations(s);
+  if (compose && s.composeTextColor) decl.color = s.composeTextColor;
   setStyles(el.previewText, decl);
   setParagraphMargins(el.previewText, s.paragraphSpacing);
+
+  el.preview.style.setProperty(
+    "--preview-bg",
+    compose && s.composeBackground ? s.composeBackground : PREVIEW_BACKGROUND
+  );
+  el.preview.style.setProperty(
+    "--preview-link",
+    compose && s.composeLinkColor ? s.composeLinkColor : PREVIEW_LINK
+  );
 
   if (s.applyToQuotes) {
     setStyles(el.previewQuote, decl);
     setParagraphMargins(el.previewQuote, s.paragraphSpacing);
     el.quoteHint.textContent = "Quoted text uses these settings too.";
   } else {
-    setStyles(el.previewQuote, ORIGINAL_QUOTE_STYLE);
+    const quote = { ...ORIGINAL_QUOTE_STYLE };
+    if (compose && s.composeTextColor) quote.color = s.composeTextColor;
+    setStyles(el.previewQuote, quote);
     setParagraphMargins(el.previewQuote, null);
     el.quoteHint.textContent = "Quoted text keeps the formatting of the original email.";
   }
+
+  el.previewHint.textContent = compose
+    ? "How the compose window looks on your screen. Automatic colors show as white, black and blue here; in Thunderbird they follow its own settings."
+    : "How recipients see the email. Recipients without the chosen font see the fallback.";
 }
 
 function updatePresetState(value) {
@@ -193,6 +237,14 @@ function linkRangeAndNumber(range, number) {
   number.addEventListener("change", tidyForm);
 }
 
+function setPreviewMode(mode) {
+  previewMode = mode;
+  for (const button of el.previewMode.querySelectorAll("button")) {
+    button.classList.toggle("active", button.dataset.mode === mode);
+  }
+  renderPreview(readForm());
+}
+
 function wireEvents() {
   el.font.addEventListener("change", () => {
     const custom = el.font.value === OTHER_FONT;
@@ -228,13 +280,25 @@ function wireEvents() {
   el.paragraph.addEventListener("input", changed);
   el.paragraph.addEventListener("change", tidyForm);
 
-  el.colorAuto.addEventListener("change", () => {
-    el.color.disabled = el.colorAuto.checked;
-    changed();
-  });
-  el.color.addEventListener("input", changed);
+  for (const { key } of COLOR_FIELDS) {
+    const auto = $(`${key}Auto`);
+    const input = $(key);
+    auto.addEventListener("change", () => {
+      input.disabled = auto.checked;
+      // Show the compose-only colors right away when one is switched on.
+      if (!auto.checked && key.startsWith("compose")) setPreviewMode("compose");
+      changed();
+    });
+    input.addEventListener("input", changed);
+  }
 
   el.quotes.addEventListener("change", changed);
+  el.stripPageColors.addEventListener("change", changed);
+
+  el.previewMode.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-mode]");
+    if (button) setPreviewMode(button.dataset.mode);
+  });
 
   el.reset.addEventListener("click", () => {
     fillForm(normalizeSettings(DEFAULT_SETTINGS));
