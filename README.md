@@ -1,0 +1,57 @@
+# Compose Font for Thunderbird
+
+Set the font, size, line spacing and colors of the emails you write in Thunderbird, both in the compose window and in the email that is sent.
+
+Thunderbird's composer only offers relative sizes (small, medium, large) and doesn't write an exact size into outgoing mail, so recipients see whatever their mail app defaults to. Compose Font writes your style into each email as inline CSS when you send it, and shows the same style while you write.
+
+## Features
+
+- Font (with a fallback for recipients who don't have it), size in px, line spacing, space after paragraphs and text color
+- Optionally styles quoted text in replies and forwards too
+- Compose window colors (background, text, links) that only show while you write and are never sent
+- Removes the page colors Thunderbird writes into the email body (`bgcolor`, `text` and link colors on `<body>`), so recipients get their own defaults. Can be turned off.
+- Settings page with a live preview of the sent email and of the compose window
+- An **Aa** button in the compose window's formatting toolbar opens the settings
+
+## Install
+
+1. Build the `.xpi` (see below).
+2. In Thunderbird, open **Tools → Add-ons and Themes**, click the gear icon and choose **Install Add-on From File…**
+3. If Thunderbird refuses the unsigned file, use the gear icon → **Debug Add-ons → Load Temporary Add-on…** instead. A temporary add-on has to be loaded again after each restart.
+
+Tips:
+
+- In **Settings → Composition**, keep the font on *Variable Width* and the size on *Medium*, so Thunderbird doesn't add its own font tags.
+- If sent emails arrive without styling, set **Settings → Composition → Sending Format** to *Both HTML and Plain Text*.
+
+## Build
+
+From the repository root:
+
+```sh
+zip -r compose-font.xpi . -x '.git/*' '.gitignore' 'README.md' '*.xpi'
+```
+
+This works for every tagged version.
+
+## How it works
+
+- **Compose window:** a compose script stylesheet (`composeScripts.register`) applies the text style and the compose-only colors to the editor. It is never part of the message.
+- **Sending:** `compose.onBeforeSend` wraps your own content in a `<div>` with inline styles (quoted text stays outside unless you include it), sets paragraph margins inline and removes the page color attributes from `<body>`. If anything fails, the email is sent unchanged.
+- Settings are stored with `storage.local`.
+
+Plain-text emails are left alone. The font list contains fonts that ship with macOS; any other installed font can be entered under *Other…*.
+
+## Requirements
+
+Thunderbird 115 or later.
+
+## Versions
+
+Each version is tagged (`v1.0.0`, `v1.1.0`, `v1.2.0`).
+
+| Version | Changes |
+| --- | --- |
+| 1.2.0 | Compose-window-only colors (background, text, links); removes Thunderbird's page colors from sent mail; preview switch between sent email and compose window |
+| 1.1.0 | Settings page with live preview: font and fallback, size, line spacing, paragraph spacing, text color, quoted text option; **Aa** button in the compose toolbar |
+| 1.0.0 | Fixed Menlo 14px in the compose window and in sent mail |
