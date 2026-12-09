@@ -17,6 +17,9 @@ const DEFAULT_SETTINGS = Object.freeze({
   composeLinkColor: null,
   // Remove the page colors Thunderbird writes into the email body when sending.
   stripPageColors: true,
+
+  // "Compose Font settings…" in the compose editor's right-click menu.
+  showContextMenu: true,
 });
 
 // Page color attributes Thunderbird puts on <body> (Settings > Composition colors,
@@ -68,6 +71,7 @@ function normalizeSettings(raw) {
     composeTextColor: toColor(s.composeTextColor),
     composeLinkColor: toColor(s.composeLinkColor),
     stripPageColors: s.stripPageColors !== false,
+    showContextMenu: s.showContextMenu !== false,
   };
 }
 

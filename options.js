@@ -58,6 +58,7 @@ const el = {
   paragraphAuto: $("paragraphAuto"),
   quotes: $("quotes"),
   stripPageColors: $("stripPageColors"),
+  showContextMenu: $("showContextMenu"),
   reset: $("reset"),
   status: $("status"),
   previewMode: $("previewMode"),
@@ -115,6 +116,7 @@ function fillForm(s) {
   }
   el.quotes.checked = s.applyToQuotes;
   el.stripPageColors.checked = s.stripPageColors;
+  el.showContextMenu.checked = s.showContextMenu;
   updatePresetState(s.lineHeight);
 }
 
@@ -127,6 +129,7 @@ function readForm() {
     paragraphSpacing: el.paragraphAuto.checked ? null : el.paragraph.value,
     applyToQuotes: el.quotes.checked,
     stripPageColors: el.stripPageColors.checked,
+    showContextMenu: el.showContextMenu.checked,
   };
   for (const { key } of COLOR_FIELDS) {
     raw[key] = $(`${key}Auto`).checked ? null : $(key).value;
@@ -294,6 +297,7 @@ function wireEvents() {
 
   el.quotes.addEventListener("change", changed);
   el.stripPageColors.addEventListener("change", changed);
+  el.showContextMenu.addEventListener("change", changed);
 
   el.previewMode.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-mode]");

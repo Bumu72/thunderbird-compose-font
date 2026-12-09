@@ -1,21 +1,43 @@
 // Compose Font: background script.
-// Uses DEFAULT_SETTINGS, loadSettings, composeCss and styleOutgoingHtml from common.js.
+// Uses loadSettings, composeCss and styleOutgoingHtml from common.js.
 "use strict";
+
+const MENU_ID = "compose-font-settings";
 
 let registration = null;
 const insertedCss = new Map(); // compose tab id -> CSS added for live updates
 let pending = Promise.resolve();
 
-function refreshComposeStyle() {
+function refreshSettings() {
   pending = pending
-    .then(applyComposeStyle)
+    .then(applySettings)
     .catch((error) => console.error("Compose Font:", error));
   return pending;
 }
 
-async function applyComposeStyle() {
-  const css = composeCss(await loadSettings());
+async function applySettings() {
+  const settings = await loadSettings();
+  try {
+    await updateMenu(settings.showContextMenu);
+  } catch (error) {
+    console.error("Compose Font: couldn't update the right-click entry.", error);
+  }
+  await applyComposeStyle(composeCss(settings));
+}
 
+// "Compose Font settings…" in the compose editor's right-click menu.
+async function updateMenu(show) {
+  await messenger.menus.removeAll();
+  if (show) {
+    messenger.menus.create({
+      id: MENU_ID,
+      title: "Compose Font settings…",
+      contexts: ["compose_body"],
+    });
+  }
+}
+
+async function applyComposeStyle(css) {
   // Compose windows opened from now on.
   if (registration) {
     await registration.unregister();
@@ -51,13 +73,14 @@ messenger.compose.onBeforeSend.addListener(async (tab, details) => {
   }
 });
 
+messenger.menus.onClicked.addListener((info) => {
+  if (info.menuItemId === MENU_ID) messenger.runtime.openOptionsPage();
+});
+
 messenger.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && "settings" in changes) refreshComposeStyle();
+  if (area === "local" && "settings" in changes) refreshSettings();
 });
 
 messenger.tabs.onRemoved.addListener((tabId) => insertedCss.delete(tabId));
 
-// The "Aa" button in the compose window's formatting toolbar opens the settings.
-messenger.composeAction.onClicked.addListener(() => messenger.runtime.openOptionsPage());
-
-refreshComposeStyle();
+refreshSettings();
