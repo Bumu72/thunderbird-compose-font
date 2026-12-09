@@ -11,7 +11,7 @@ Thunderbird's composer only offers relative sizes (small, medium, large) and doe
 - Compose window colors (background, text, links) that only show while you write and are never sent
 - Removes the page colors Thunderbird writes into the email body (`bgcolor`, `text` and link colors on `<body>`), so recipients get their own defaults. Can be turned off.
 - Settings page with a live preview of the sent email and of the compose window
-- An **Aa** button in the compose window's formatting toolbar opens the settings
+- *Compose Font settings…* in the compose window's right-click menu opens the settings. It can be switched off; the settings are also in Add-ons and Themes.
 
 ## Install
 
@@ -52,6 +52,7 @@ Each version is its own commit. Follow a link to browse or download that version
 
 | Version | Changes |
 | --- | --- |
+| [1.3.0](https://github.com/Bumu72/thunderbird-compose-font/tree/cbc4605) | The **Aa** button is replaced by a *Compose Font settings…* entry in the compose window's right-click menu, which can be switched off |
 | [1.2.0](https://github.com/Bumu72/thunderbird-compose-font/tree/1b820ed) | Compose-window-only colors (background, text, links); removes Thunderbird's page colors from sent mail; preview switch between sent email and compose window |
 | [1.1.0](https://github.com/Bumu72/thunderbird-compose-font/tree/6318cf1) | Settings page with live preview: font and fallback, size, line spacing, paragraph spacing, text color, quoted text option; **Aa** button in the compose toolbar |
 | [1.0.0](https://github.com/Bumu72/thunderbird-compose-font/tree/7e8f81c) | Fixed Menlo 14px in the compose window and in sent mail |
