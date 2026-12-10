@@ -40,7 +40,7 @@ This works for every version in the history.
 - **Sending:** `compose.onBeforeSend` wraps your own content in a `<div>` with inline styles (quoted text stays outside unless you include it), sets paragraph margins inline and removes the page color attributes from `<body>`. If anything fails, the email is sent unchanged.
 - Settings are stored with `storage.local`.
 
-Plain-text emails are left alone. The font list contains fonts that ship with macOS; any other installed font can be entered under *Other…*.
+Plain-text emails are left alone. In the compose window, line spacing applies to paragraphs, lists and the signature; Thunderbird forces its own spacing on text typed directly into the message body (the *Body Text* format), but the sent email gets your line spacing either way. The font list contains fonts that ship with macOS; any other installed font can be entered under *Other…*.
 
 ## Requirements
 
@@ -52,6 +52,7 @@ Each version is its own commit. Follow a link to browse or download that version
 
 | Version | Changes |
 | --- | --- |
+| [1.3.1](https://github.com/Bumu72/thunderbird-compose-font/tree/0bb693a) | Line spacing now shows in the compose window (Thunderbird forces its own line spacing on the message body, so it's applied to the paragraphs inside) |
 | [1.3.0](https://github.com/Bumu72/thunderbird-compose-font/tree/cbc4605) | The **Aa** button is replaced by a *Compose Font settings…* entry in the compose window's right-click menu, which can be switched off |
 | [1.2.0](https://github.com/Bumu72/thunderbird-compose-font/tree/1b820ed) | Compose-window-only colors (background, text, links); removes Thunderbird's page colors from sent mail; preview switch between sent email and compose window |
 | [1.1.0](https://github.com/Bumu72/thunderbird-compose-font/tree/6318cf1) | Settings page with live preview: font and fallback, size, line spacing, paragraph spacing, text color, quoted text option; **Aa** button in the compose toolbar |
