@@ -133,7 +133,16 @@ function cssText(decl, important) {
 // The compose-only colors are added here and nowhere else, so they are never sent.
 function composeCss(settings) {
   const s = normalizeSettings(settings);
-  const rules = [`body { ${cssText(textDeclarations(s), true)} }`];
+  const { "line-height": lineHeight, ...bodyDecl } = textDeclarations(s);
+  const rules = [`body { ${cssText(bodyDecl, true)} }`];
+
+  // Thunderbird forces `line-height: initial !important` on <body> in the composer
+  // (messageQuotes.css, loaded as a user-agent sheet), which no add-on rule can
+  // beat. So the line spacing goes on every element inside the body instead.
+  const lineTargets = s.applyToQuotes
+    ? "body *"
+    : `body *:not(${QUOTE_SELECTORS.flatMap((q) => [q, `${q} *`]).join(", ")})`;
+  rules.push(`${lineTargets} { line-height: ${lineHeight}; }`);
 
   if (s.composeBackground) {
     rules.push(`html, body { background-color: ${s.composeBackground} !important; }`);
