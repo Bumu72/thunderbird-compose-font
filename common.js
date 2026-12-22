@@ -41,6 +41,9 @@ const GENERIC_FAMILIES = new Set([
 const QUOTE_SELECTORS = ['blockquote[type="cite"]', ".moz-forward-container"];
 const QUOTE_SELECTOR = QUOTE_SELECTORS.join(", ");
 
+// Space around the text in the compose window: Thunderbird's own 8 px.
+const COMPOSE_PAGE_MARGIN = 8;
+
 // Marks the wrapper added to sent mail, so a re-send replaces it instead of nesting.
 const WRAPPER_ATTR = "data-compose-font";
 
@@ -143,6 +146,18 @@ function composeCss(settings) {
     ? "body *"
     : `body *:not(${QUOTE_SELECTORS.flatMap((q) => [q, `${q} *`]).join(", ")})`;
   rules.push(`${lineTargets} { line-height: ${lineHeight}; }`);
+
+  // Forwarding copies the original email's <body> attributes onto the compose page, and
+  // older Thunderbird versions also let its stylesheet reach the page in replies and
+  // forwards. Many newsletters have `margin: 0` there, which pushes your text against
+  // the window's edge. No stylesheet can beat an inline `margin: 0 !important`, so the
+  // space goes on <html>, which gets nothing from the email inline.
+  // `:not(#_)` only makes the rules outweigh the email's own, even with !important.
+  rules.push(
+    `html:not(#_) { box-sizing: border-box !important; margin: 0 !important; ` +
+      `padding: ${COMPOSE_PAGE_MARGIN}px !important; }`,
+    "body:not(#_) { margin: 0 !important; }"
+  );
 
   if (s.composeBackground) {
     rules.push(`html, body { background-color: ${s.composeBackground} !important; }`);
