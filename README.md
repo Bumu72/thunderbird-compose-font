@@ -36,7 +36,7 @@ This works for every version in the history.
 
 ## How it works
 
-- **Compose window:** a compose script stylesheet (`composeScripts.register`) applies the text style and the compose-only colors to the editor. It is never part of the message.
+- **Compose window:** a compose script stylesheet (`composeScripts.register`) applies the text style and the compose-only colors to the editor, and keeps Thunderbird's 8 px of space around the text when the original email's own styles would remove it. It is never part of the message.
 - **Sending:** `compose.onBeforeSend` wraps your own content in a `<div>` with inline styles (quoted text stays outside unless you include it), sets paragraph margins inline and removes the page color attributes from `<body>`. If anything fails, the email is sent unchanged.
 - Settings are stored with `storage.local`.
 
@@ -52,6 +52,7 @@ Each version is its own commit. Follow a link to browse or download that version
 
 | Version | Changes |
 | --- | --- |
+| [1.3.2](https://github.com/Bumu72/thunderbird-compose-font/tree/b7a9117) | Replies and forwards keep the space around the text, even when the original email removes its own page margin |
 | [1.3.1](https://github.com/Bumu72/thunderbird-compose-font/tree/0bb693a) | Line spacing now shows in the compose window (Thunderbird forces its own line spacing on the message body, so it's applied to the paragraphs inside) |
 | [1.3.0](https://github.com/Bumu72/thunderbird-compose-font/tree/cbc4605) | The **Aa** button is replaced by a *Compose Font settings…* entry in the compose window's right-click menu, which can be switched off |
 | [1.2.0](https://github.com/Bumu72/thunderbird-compose-font/tree/1b820ed) | Compose-window-only colors (background, text, links); removes Thunderbird's page colors from sent mail; preview switch between sent email and compose window |
